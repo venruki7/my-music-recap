@@ -28,33 +28,28 @@ export interface DashboardData {
 }
 
 export async function getDashboardData(userId: string): Promise<DashboardData> {
-  // 1. Periksa jumlah riwayat pemutaran
   const historyCount = await supabase
     .from("listening_history")
-    .select("id", { count: "exact", head: true })
-    .eq("user_id", userId);
-
-  console.log("History Count Diagnostics:", {
-    data: historyCount.data,
-    count: historyCount.count,
-    error: historyCount.error,
-    errorMessage: historyCount.error?.message,
-    errorCode: historyCount.error?.code,
-    errorDetails: historyCount.error?.details,
-    errorHint: historyCount.error?.hint,
-    status: historyCount.status,
-    statusText: historyCount.statusText,
-  });
+    .select("id", { count: "exact" })
+    .eq("user_id", userId)
+    .limit(1);
 
   if (historyCount.error) {
+    console.error("LISTENING HISTORY ERROR:", {
+      message: historyCount.error.message,
+      code: historyCount.error.code,
+      details: historyCount.error.details,
+      hint: historyCount.error.hint,
+      status: historyCount.status,
+      statusText: historyCount.statusText,
+      error: historyCount.error,
+    });
+
     throw new Error(
-      `Listening History Count: ${
-        historyCount.error.message || "Supabase query failed"
-      }`,
+      `Listening History Count: ${historyCount.error.message || JSON.stringify(historyCount.error) || "Unknown error"} (HTTP ${historyCount.status})`,
     );
   }
 
-  // 2. Ambil akun yang terhubung
   const accountsResult = await supabase
     .from("connected_accounts")
     .select(
@@ -66,7 +61,6 @@ export async function getDashboardData(userId: string): Promise<DashboardData> {
     throw new Error(`Connected Accounts: ${accountsResult.error.message}`);
   }
 
-  // 3. Ambil riwayat pemutaran terbaru
   const historyResult = await supabase
     .from("listening_history")
     .select(

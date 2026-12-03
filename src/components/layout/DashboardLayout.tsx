@@ -45,6 +45,7 @@ const navigation = [
             { name: "Settings", path: "/settings", icon: Settings },
         ],
     },
+    
 ];
 
 export default function DashboardLayout() {

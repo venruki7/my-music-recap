@@ -12,6 +12,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import Login from "@/pages/auth/Login";
 import Register from "@/pages/auth/Register";
 import ForgotPassword from "@/pages/auth/ForgotPassword";
+import Accounts from "@/pages/dashboard/Accounts";
 
 import Overview from "@/pages/dashboard/Overview";
 import PlaceholderPage from "@/pages/dashboard/PlaceholderPage";
@@ -30,7 +31,7 @@ function AppRoutes() {
             <Route element={<ProtectedRoute />}>
                 <Route element={<DashboardLayout />}>
                     <Route path="/dashboard" element={<Overview />} />
-
+                    <Route path="/accounts" element={<Accounts />} />
                     <Route
                         path="/history"
                         element={
