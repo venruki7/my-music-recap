@@ -1,67 +1,139 @@
-import { useEffect, useState } from "react";
-import { supabase } from "./lib/supabase";
-import { CheckCircle2, LoaderCircle, XCircle } from "lucide-react";
+import {
+    BrowserRouter,
+    Navigate,
+    Route,
+    Routes,
+} from "react-router-dom";
 
-function App() {
-  const [status, setStatus] = useState<
-    "loading" | "connected" | "error"
-  >("loading");
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/shared/ProtectedRoute";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 
-  useEffect(() => {
-    const checkConnection = async () => {
-      try {
-        const { error } = await supabase.auth.getSession();
+import Login from "@/pages/auth/Login";
+import Register from "@/pages/auth/Register";
+import ForgotPassword from "@/pages/auth/ForgotPassword";
 
-        if (error) {
-          throw error;
-        }
+import Overview from "@/pages/dashboard/Overview";
+import PlaceholderPage from "@/pages/dashboard/PlaceholderPage";
 
-        setStatus("connected");
-      } catch (error) {
-        console.error("Supabase connection error:", error);
-        setStatus("error");
-      }
-    };
+function AppRoutes() {
+    return (
+        <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
-    checkConnection();
-  }, []);
+            {/* Authentication */}
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
 
-  return (
-    <main className="flex min-h-screen items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="text-5xl font-bold tracking-tight">
-          Music <span className="text-primary">Recap.</span>
-        </h1>
+            {/* Protected dashboard */}
+            <Route element={<ProtectedRoute />}>
+                <Route element={<DashboardLayout />}>
+                    <Route path="/dashboard" element={<Overview />} />
 
-        <p className="mt-4 text-zinc-400">
-          Your music, your story.
-        </p>
+                    <Route
+                        path="/history"
+                        element={
+                            <PlaceholderPage
+                                title="Listening History"
+                                description="Lihat seluruh riwayat lagu yang pernah kamu dengarkan."
+                            />
+                        }
+                    />
 
-        <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-zinc-800 bg-surface px-5 py-3 text-sm">
-          {status === "loading" && (
-            <>
-              <LoaderCircle className="h-4 w-4 animate-spin" />
-              Connecting to Supabase...
-            </>
-          )}
+                    <Route
+                        path="/top-tracks"
+                        element={
+                            <PlaceholderPage
+                                title="Top Tracks"
+                                description="Temukan lagu yang paling sering kamu putar."
+                            />
+                        }
+                    />
 
-          {status === "connected" && (
-            <>
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              Supabase successfully connected
-            </>
-          )}
+                    <Route
+                        path="/top-artists"
+                        element={
+                            <PlaceholderPage
+                                title="Top Artists"
+                                description="Kenali artis yang paling banyak menemani aktivitas musikmu."
+                            />
+                        }
+                    />
 
-          {status === "error" && (
-            <>
-              <XCircle className="h-4 w-4 text-red-500" />
-              Supabase connection failed
-            </>
-          )}
-        </div>
-      </div>
-    </main>
-  );
+                    <Route
+                        path="/statistics"
+                        element={
+                            <PlaceholderPage
+                                title="Statistics"
+                                description="Analisis kebiasaan mendengarkan musik melalui berbagai visualisasi data."
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="/calendar"
+                        element={
+                            <PlaceholderPage
+                                title="Listening Calendar"
+                                description="Jelajahi aktivitas mendengarkan musik berdasarkan tanggal."
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="/personality"
+                        element={
+                            <PlaceholderPage
+                                title="Music Personality"
+                                description="Temukan karakter musik berdasarkan kebiasaan mendengarkanmu."
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="/recap"
+                        element={
+                            <PlaceholderPage
+                                title="My Recap"
+                                description="Lihat rangkuman perjalanan musikmu dalam pengalaman interaktif."
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="/accounts"
+                        element={
+                            <PlaceholderPage
+                                title="Connected Accounts"
+                                description="Kelola akun Spotify dan YouTube Music yang terhubung."
+                            />
+                        }
+                    />
+
+                    <Route
+                        path="/settings"
+                        element={
+                            <PlaceholderPage
+                                title="Settings"
+                                description="Atur preferensi, profil, dan pengaturan akun MusicRecap."
+                            />
+                        }
+                    />
+                </Route>
+            </Route>
+
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+    );
 }
 
-export default App;
+export default function App() {
+    return (
+        <BrowserRouter>
+            <AuthProvider>
+                <AppRoutes />
+            </AuthProvider>
+        </BrowserRouter>
+    );
+}
