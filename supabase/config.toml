@@ -1,0 +1,5 @@
+[functions.spotify-auth-start]
+verify_jwt = true
+
+[functions.spotify-auth-callback]
+verify_jwt = true
